@@ -136,7 +136,7 @@ fn card_top(top: f32, bottom: f32, height: f32) -> f32 {
 }
 
 /// A quiet prompt in the empty stage while nobody has joined: a line of text, how long the
-/// link works, and copy (plus QR in a real call). No frame and no raw link, so it reads as
+/// link works, the nearby code when there is one, and copy (plus QR in a real call). No frame and no raw link, so it reads as
 /// part of the stage rather than a dialog. Full link and "keep until the call ends" live in
 /// the People panel.
 pub fn card(view: &mut CallView, ui: &mut egui::Ui, area: Rect) {
