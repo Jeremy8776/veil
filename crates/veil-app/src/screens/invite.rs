@@ -52,16 +52,7 @@ pub fn lifetime(
         let width = ui.available_width();
         let text = lifetime_text(&view.call, now_unix());
         ui.label(RichText::new(text).small().color(MUTED));
-        if !view.call.nearby_code.is_empty() {
-            ui.label(
-                RichText::new(format!("Nearby code {}", view.call.nearby_code))
-                    .font(theme::bold(14.0)),
-            )
-            .on_hover_text(
-                "Guests who find this call nearby type this code to get the invite. Tell it \
-                 only to people you want to invite.",
-            );
-        }
+        nearby_code(view, ui);
         let qr = Choice::new(None, "QR code", Tone::Quiet).hint(QR_HINT);
         let full = Choice::new(Some(Icon::Link), "Full link", Tone::Quiet).hint(FULL_HINT);
         let (show_qr, copy_full) =
@@ -95,6 +86,20 @@ pub fn lifetime(
             view.call.outbox.push(Action::InviteUntilEnd(until_end));
         }
     });
+}
+
+/// The code guests nearby type to get the invite, when the call has one.
+fn nearby_code(view: &CallView, ui: &mut egui::Ui) {
+    if view.call.nearby_code.is_empty() {
+        return;
+    }
+    ui.label(
+        RichText::new(format!("Nearby code {}", view.call.nearby_code)).font(theme::bold(14.0)),
+    )
+    .on_hover_text(
+        "Guests who find this call nearby type this code to get the invite. Tell it only to \
+         people you want to invite.",
+    );
 }
 
 const QR_HINT: &str = "Show the whole invitation as a QR code. No server is needed to read it.";
@@ -153,6 +158,7 @@ pub fn card(view: &mut CallView, ui: &mut egui::Ui, area: Rect) {
             ui.label(RichText::new("Waiting for others to join").font(theme::bold(15.0)));
             let text = lifetime_text(&view.call, now_unix());
             ui.label(RichText::new(text).small().color(MUTED));
+            nearby_code(view, ui);
             ui.add_space(theme::GAP / 2.0);
             let copy_btn = Choice::new(Some(Icon::Copy), "Copy link", Tone::Primary).hint(&hint);
             if view.call.demo {
