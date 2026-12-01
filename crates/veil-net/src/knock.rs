@@ -12,7 +12,8 @@
 //!
 //! Invariants:
 //! - A fresh nonce per dial, so a passive observer sees unlinkable bytes, not a key hash.
-//! - Checking a knock needs only the listener's own public key; nothing is stored.
+//! - Checking a knock's tag needs only the listener's own public key. Admitting it also
+//!   records its nonce, and only knocks with a valid tag are recorded (see below).
 //! - Only nodes marked open (rendezvous servers, which serve short-invite fetches from
 //!   diallers that cannot know their key) answer without a knock.
 //! - A knock opens the door once per process. Someone who copies a knock off the wire gets
