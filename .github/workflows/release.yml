@@ -20,8 +20,8 @@
 #   and the variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and
 #   SIGNPATH_SIGNING_POLICY_SLUG (docs/CODE_SIGNING.md). sign.ps1 also takes a certificate
 #   of your own: WINDOWS_CERTIFICATE (base64 .pfx) and WINDOWS_CERTIFICATE_PASSWORD, or Azure
-#   Trusted Signing (AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
-#   AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE).
+#   Artifact Signing with no client secret: AZURE_TENANT_ID and AZURE_CLIENT_ID for the OIDC
+#   sign-in, AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE (tags only).
 # - macOS: APPLE_CERTIFICATE (base64 Developer ID .p12), APPLE_CERTIFICATE_PASSWORD; and for
 #   notarisation APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID.
 # - Android: ANDROID_KEYSTORE (base64 .jks or .p12), ANDROID_KEYSTORE_PASSWORD,
@@ -88,7 +88,12 @@ jobs:
     needs: version
     runs-on: windows-2025
     timeout-minutes: 60
-    environment: release
+    # Only a version tag runs in `release`, the one place the Azure federated credential
+    # trusts: a manual run from a branch builds unsigned and never sees a signing secret.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
+    permissions:
+      contents: read
+      id-token: write # the Azure sign-in only (OIDC)
     env:
       VEIL_VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -103,13 +108,26 @@ jobs:
         run: |
           dotnet tool install --global wix --version 5.0.2
           wix extension add -g WixToolset.Firewall.wixext/5.0.2
+      # Azure Artifact Signing signs in with GitHub's OIDC token: the app registration's federated
+      # credential accepts it only from the `release` environment, and there is no client secret.
+      # Without AZURE_CLIENT_ID (Azure not set up) the build stays unsigned and sign.ps1 says so.
+      - name: Azure signing set up?
+        id: azure
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+        run: echo "configured=${AZURE_CLIENT_ID:+true}" >> "$GITHUB_OUTPUT"
+      - name: Sign in to Azure (OIDC)
+        if: steps.azure.outputs.configured == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
       - name: Build, sign, package
         env:
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
           AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
           AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
