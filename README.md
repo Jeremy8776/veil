@@ -6,8 +6,8 @@
 
 **Private video calls, encrypted end to end. Peer to peer, in Rust.**
 
-[![CI](https://github.com/Jeremy8776/veil/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeremy8776/veil/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Jeremy8776/veil?include_prereleases&sort=semver)](https://github.com/Jeremy8776/veil/releases)
+[![CI](https://github.com/UCSLabs/veil/actions/workflows/ci.yml/badge.svg)](https://github.com/UCSLabs/veil/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/UCSLabs/veil?include_prereleases&sort=semver)](https://github.com/UCSLabs/veil/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20or%20Apache--2.0-blue)](#licence)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
@@ -80,7 +80,7 @@ Screenshots are from the demo call. The people in them are simulated.
 
 ## Download
 
-Builds are on the [latest release](https://github.com/Jeremy8776/veil/releases/latest).
+Builds are on the [latest release](https://github.com/UCSLabs/veil/releases/latest).
 Use the same version on every device in a call, `veil-node` included.
 
 | System | File | Notes |
