@@ -20,8 +20,8 @@
 #   and the variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and
 #   SIGNPATH_SIGNING_POLICY_SLUG (docs/CODE_SIGNING.md). sign.ps1 also takes a certificate
 #   of your own: WINDOWS_CERTIFICATE (base64 .pfx) and WINDOWS_CERTIFICATE_PASSWORD, or Azure
-#   Trusted Signing (AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
-#   AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE).
+#   Artifact Signing with no client secret: AZURE_TENANT_ID and AZURE_CLIENT_ID for the OIDC
+#   sign-in, AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE (tags only).
 # - macOS: APPLE_CERTIFICATE (base64 Developer ID .p12), APPLE_CERTIFICATE_PASSWORD; and for
 #   notarisation APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID.
 # - Android: ANDROID_KEYSTORE (base64 .jks or .p12), ANDROID_KEYSTORE_PASSWORD,
@@ -37,6 +37,9 @@
 # - No build cache: a release is built from a clean toolchain, so a poisoned cache from
 #   another branch cannot reach it.
 # - Only the publish job can write to the repository, and only on a tag.
+# - The `release` environment, which holds every signing secret and is the only place Azure's
+#   federated credential trusts, accepts version tags (`v*`) only. A manual run from a branch
+#   names no environment and builds unsigned files.
 # - Build provenance (`gh attestation verify`) for every file.
 #
 # shortcut: Linux and macOS encode H.264 with OpenH264 built from source, which Cisco's patent
@@ -88,7 +91,12 @@ jobs:
     needs: version
     runs-on: windows-2025
     timeout-minutes: 60
-    environment: release
+    # Only a version tag runs in `release`, the one place the Azure federated credential
+    # trusts: a manual run from a branch builds unsigned and never sees a signing secret.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
+    permissions:
+      contents: read
+      id-token: write # the Azure sign-in only (OIDC)
     env:
       VEIL_VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -103,13 +111,27 @@ jobs:
         run: |
           dotnet tool install --global wix --version 5.0.2
           wix extension add -g WixToolset.Firewall.wixext/5.0.2
+      # Azure Artifact Signing signs in with GitHub's OIDC token: the app registration's federated
+      # credential accepts it only from the `release` environment, and there is no client secret.
+      # Without AZURE_CLIENT_ID and AZURE_TENANT_ID (Azure not set up) the build stays unsigned and sign.ps1 says so.
+      - name: Azure signing set up?
+        id: azure
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: echo "configured=${AZURE_CLIENT_ID:+${AZURE_TENANT_ID:+true}}" >> "$GITHUB_OUTPUT"
+      - name: Sign in to Azure (OIDC)
+        if: steps.azure.outputs.configured == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
       - name: Build, sign, package
         env:
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
           AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
           AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
@@ -168,7 +190,8 @@ jobs:
     needs: version
     runs-on: macos-15
     timeout-minutes: 90
-    environment: release
+    # Signing keys only for a version tag: the `release` environment accepts nothing else.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
     env:
       VEIL_VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -267,7 +290,8 @@ jobs:
     needs: version
     runs-on: windows-2025
     timeout-minutes: 90
-    environment: release
+    # Signing keys only for a version tag: the `release` environment accepts nothing else.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
     outputs:
       signed: ${{ steps.key.outputs.signed }}
     env:
@@ -318,13 +342,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Checks every file is there, writes SHA256SUMS.txt and signs it. Runs on manual runs too,
-  # so the signing is checked before a tag; it cannot write to the repository.
+  # Checks every file is there, writes SHA256SUMS.txt and, for a tag, signs it. A manual run
+  # checks everything but the signature (no release key off a tag); it cannot write to the
+  # repository.
   checksums:
     needs: [version, windows, macos, linux, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment: release
+    # Signing keys only for a version tag: the `release` environment accepts nothing else.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
       ANDROID_SIGNED: ${{ needs.android.outputs.signed }}
@@ -366,6 +392,10 @@ jobs:
         run: |
           set -euo pipefail
           trusted="$(tr -d ' \r\n' <"$GITHUB_WORKSPACE/src/crates/veil-app/release-key.pub")"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::notice::Not a version tag: SHA256SUMS.txt is not signed"
+            exit 0
+          fi
           if [ -z "$VEIL_UPDATE_KEY" ]; then
             if [ -n "$trusted" ]; then
               echo "::error::VEIL_UPDATE_KEY is not set, but the app trusts a release key: it would refuse this release"
