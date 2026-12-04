@@ -1,4 +1,4 @@
-# The supply-chain checks of ci.yml on a schedule, so an advisory against a locked crate (or a
+# The supply-chain checks of ci.yml (deny.toml, licences) on a schedule, so an advisory against a locked crate (or a
 # yanked one) is seen within a day, not at the next pull request or release. A failure is a red
 # scheduled run: look at it, update the lock, and release.
 name: Audit
@@ -25,8 +25,9 @@ jobs:
           persist-credentials: false
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cargo-audit
-      - name: Advisories
-        run: cargo audit
+          tool: cargo-deny@0.20.2
+      # Advisories, yanked crates, bans and sources (deny.toml); licences are the next step's.
+      - name: Dependency policy
+        run: cargo deny --locked check advisories bans sources
       - name: Licences
         run: python3 tools/licences.py --check
