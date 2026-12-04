@@ -46,14 +46,21 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DEV_BUILD: Option<&str> = option_env!("VEIL_DEV_BUILD");
 
 /// The version as the update row shows it: `v1.2.3`, or `v1.2.3 dev (abc1234)` for a dev
-/// build. A blank `VEIL_DEV_BUILD` still marks a dev build, without the commit.
+/// build. A blank `VEIL_DEV_BUILD` still marks a dev build, without the commit. The commit
+/// is cut to [`DEV_COMMIT_CHARS`] so a full hash cannot run under the row's switch.
 pub fn version_label(dev: Option<&str>) -> String {
     match dev.map(str::trim) {
         None => format!("v{VERSION}"),
         Some("") => format!("v{VERSION} dev"),
-        Some(commit) => format!("v{VERSION} dev ({commit})"),
+        Some(commit) => {
+            let short: String = commit.chars().take(DEV_COMMIT_CHARS).collect();
+            format!("v{VERSION} dev ({short})")
+        }
     }
 }
+
+/// The most commit characters the update row shows: a short Git hash.
+const DEV_COMMIT_CHARS: usize = 7;
 /// Present in Veil's folder when you turned the check off.
 const OFF_FILE: &str = "no-update-check";
 pub const TIMEOUT: Duration = Duration::from_secs(10);
@@ -431,6 +438,10 @@ mod tests {
         assert_eq!(version_label(Some("")), format!("v{VERSION} dev"));
         assert_eq!(
             version_label(Some(" 323d93b ")),
+            format!("v{VERSION} dev (323d93b)")
+        );
+        assert_eq!(
+            version_label(Some("323d93bf0a1c2e4d6b8a9f7e5d3c1b0a2e4f6d8c")),
             format!("v{VERSION} dev (323d93b)")
         );
     }
