@@ -110,13 +110,14 @@ jobs:
           wix extension add -g WixToolset.Firewall.wixext/5.0.2
       # Azure Artifact Signing signs in with GitHub's OIDC token: the app registration's federated
       # credential accepts it only from the `release` environment, and there is no client secret.
-      # Without AZURE_CLIENT_ID (Azure not set up) the build stays unsigned and sign.ps1 says so.
+      # Without AZURE_CLIENT_ID and AZURE_TENANT_ID (Azure not set up) the build stays unsigned and sign.ps1 says so.
       - name: Azure signing set up?
         id: azure
         shell: bash
         env:
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-        run: echo "configured=${AZURE_CLIENT_ID:+true}" >> "$GITHUB_OUTPUT"
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: echo "configured=${AZURE_CLIENT_ID:+${AZURE_TENANT_ID:+true}}" >> "$GITHUB_OUTPUT"
       - name: Sign in to Azure (OIDC)
         if: steps.azure.outputs.configured == 'true'
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
