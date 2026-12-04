@@ -1,0 +1,14 @@
+# Review is requested from these owners, not required (main's protection does not ask for
+# code-owner review). Later lines win.
+*                           @Jeremy8776
+
+# Build, release and supply chain.
+/.github/                   @Jeremy8776 @benandez
+/packaging/                 @Jeremy8776 @benandez
+Cargo.toml                  @Jeremy8776 @benandez
+Cargo.lock                  @Jeremy8776 @benandez
+/deny.toml                  @Jeremy8776 @benandez
+
+# Keys, encryption and the self-updater.
+/crates/veil-security/      @Jeremy8776 @benandez
+/crates/veil-app/src/update/ @Jeremy8776 @benandez
