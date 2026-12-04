@@ -6,10 +6,13 @@
 
 **Private video calls, encrypted end to end. Peer to peer, in Rust.**
 
-[![CI](https://github.com/Jeremy8776/veil/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeremy8776/veil/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Jeremy8776/veil?include_prereleases&sort=semver)](https://github.com/Jeremy8776/veil/releases)
+[![CI](https://github.com/UCSLabs/veil/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UCSLabs/veil/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/UCSLabs/veil/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/UCSLabs/veil/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UCSLabs/veil/badge)](https://scorecard.dev/viewer/?uri=github.com/UCSLabs/veil)
+[![Release](https://img.shields.io/github/v/release/UCSLabs/veil?include_prereleases&sort=semver)](https://github.com/UCSLabs/veil/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20or%20Apache--2.0-blue)](#licence)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-lightgrey)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange?logo=rust)](https://www.rust-lang.org)
 
 <img src="docs/images/call.png" alt="A Veil call with five people" width="820">
 
@@ -80,7 +83,7 @@ Screenshots are from the demo call. The people in them are simulated.
 
 ## Download
 
-Builds are on the [latest release](https://github.com/Jeremy8776/veil/releases/latest).
+Builds are on the [latest release](https://github.com/UCSLabs/veil/releases/latest).
 Use the same version on every device in a call, `veil-node` included.
 
 | System | File | Notes |
