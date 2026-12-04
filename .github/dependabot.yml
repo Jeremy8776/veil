@@ -6,11 +6,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new release waits a week before it is proposed, so a compromised one has time to be noticed.
+    cooldown:
+      default-days: 7
   - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # A new release waits a week before it is proposed, so a compromised one has time to be noticed.
+    cooldown:
+      default-days: 7
     groups:
       # RustCrypto crates move in generations (digest, hybrid-array, rand_core): bumping one
       # alone does not build. One PR for the set, so they upgrade together. `hpke` and the
