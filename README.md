@@ -9,6 +9,7 @@
 [![CI](https://github.com/UCSLabs/veil/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UCSLabs/veil/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/UCSLabs/veil/branch/main/graph/badge.svg)](https://codecov.io/gh/UCSLabs/veil)
 [![CodeQL](https://github.com/UCSLabs/veil/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/UCSLabs/veil/actions/workflows/codeql.yml)
+[![Fuzzing](https://github.com/UCSLabs/veil/actions/workflows/fuzz.yml/badge.svg)](https://github.com/UCSLabs/veil/actions/workflows/fuzz.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UCSLabs/veil/badge)](https://scorecard.dev/viewer/?uri=github.com/UCSLabs/veil)
 [![Release](https://img.shields.io/github/v/release/UCSLabs/veil?include_prereleases&sort=semver)](https://github.com/UCSLabs/veil/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20or%20Apache--2.0-blue)](#licence)

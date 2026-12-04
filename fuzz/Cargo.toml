@@ -1,0 +1,44 @@
+# Fuzz targets for the code that reads bytes from peers and the network: encrypted media frames
+# (veil-security), app messages inside them (veil-call) and router answers (veil-portmap UPnP).
+# Not part of the main workspace (it needs nightly): `cargo +nightly fuzz run <target>` from the
+# repository root; `cargo fuzz list` names them. .github/workflows/fuzz.yml runs them.
+[package]
+name = "veil-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+postcard = { version = "1.0.10", default-features = false, features = ["alloc"] }
+veil-call = { path = "../crates/veil-call" }
+veil-portmap = { path = "../crates/veil-portmap" }
+veil-security = { path = "../crates/veil-security" }
+
+# Its own workspace, so the main one neither builds it nor needs nightly.
+[workspace]
+
+[[bin]]
+name = "frame"
+path = "fuzz_targets/frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "app_msg"
+path = "fuzz_targets/app_msg.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "upnp_text"
+path = "fuzz_targets/upnp_text.rs"
+test = false
+doc = false
+bench = false
