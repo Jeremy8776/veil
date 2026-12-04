@@ -9,6 +9,12 @@ updates:
     # A new release waits a week before it is proposed, so a compromised one has time to be noticed.
     cooldown:
       default-days: 7
+    # One PR for every action bump. Parts of one action (codeql-action's init, analyze and
+    # upload-sarif) must share a version, so separate PRs each fail on their own.
+    groups:
+      actions:
+        patterns:
+          - "*"
   - package-ecosystem: cargo
     directory: /
     schedule:
