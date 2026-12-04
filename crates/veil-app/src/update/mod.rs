@@ -42,6 +42,18 @@ pub const REPO: &str = "Jeremy8776/veil";
 const API: &str = "https://api.github.com/repos/Jeremy8776/veil/releases/latest";
 /// This build's version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Set when a dev build is compiled (`VEIL_DEV_BUILD=<commit>`); unset in releases.
+pub const DEV_BUILD: Option<&str> = option_env!("VEIL_DEV_BUILD");
+
+/// The version as the update row shows it: `v1.2.3`, or `v1.2.3 dev (abc1234)` for a dev
+/// build. A blank `VEIL_DEV_BUILD` still marks a dev build, without the commit.
+pub fn version_label(dev: Option<&str>) -> String {
+    match dev.map(str::trim) {
+        None => format!("v{VERSION}"),
+        Some("") => format!("v{VERSION} dev"),
+        Some(commit) => format!("v{VERSION} dev ({commit})"),
+    }
+}
 /// Present in Veil's folder when you turned the check off.
 const OFF_FILE: &str = "no-update-check";
 pub const TIMEOUT: Duration = Duration::from_secs(10);
@@ -411,6 +423,16 @@ mod tests {
         assert!(!updates.can_install());
         updates.install(Version(99, 0, 0), &ctx);
         assert_eq!(updates.install_state(), Install::Idle);
+    }
+
+    #[test]
+    fn dev_builds_say_so_in_the_version_label() {
+        assert_eq!(version_label(None), format!("v{VERSION}"));
+        assert_eq!(version_label(Some("")), format!("v{VERSION} dev"));
+        assert_eq!(
+            version_label(Some(" 323d93b ")),
+            format!("v{VERSION} dev (323d93b)")
+        );
     }
 
     #[test]

@@ -107,7 +107,7 @@ fn logs(app: &mut VeilApp, ui: &mut Ui, width: f32, help: &mut HomeHelpState) {
 
 fn updates(app: &mut VeilApp, ui: &mut Ui, width: f32, help: &mut HomeHelpState) {
     let on = app.updates.enabled();
-    let mut detail = format!("v{}", crate::update::VERSION);
+    let mut detail = crate::update::version_label(crate::update::DEV_BUILD);
     if app.updates.status() == crate::update::Status::UpToDate {
         detail.push_str(" · up to date");
     }
