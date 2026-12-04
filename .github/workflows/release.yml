@@ -37,6 +37,9 @@
 # - No build cache: a release is built from a clean toolchain, so a poisoned cache from
 #   another branch cannot reach it.
 # - Only the publish job can write to the repository, and only on a tag.
+# - The `release` environment, which holds every signing secret and is the only place Azure's
+#   federated credential trusts, accepts version tags (`v*`) only. A manual run from a branch
+#   names no environment and builds unsigned files.
 # - Build provenance (`gh attestation verify`) for every file.
 #
 # shortcut: Linux and macOS encode H.264 with OpenH264 built from source, which Cisco's patent
@@ -187,7 +190,8 @@ jobs:
     needs: version
     runs-on: macos-15
     timeout-minutes: 90
-    environment: release
+    # Signing keys only for a version tag: the `release` environment accepts nothing else.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
     env:
       VEIL_VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -286,7 +290,8 @@ jobs:
     needs: version
     runs-on: windows-2025
     timeout-minutes: 90
-    environment: release
+    # Signing keys only for a version tag: the `release` environment accepts nothing else.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
     outputs:
       signed: ${{ steps.key.outputs.signed }}
     env:
@@ -337,13 +342,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Checks every file is there, writes SHA256SUMS.txt and signs it. Runs on manual runs too,
-  # so the signing is checked before a tag; it cannot write to the repository.
+  # Checks every file is there, writes SHA256SUMS.txt and, for a tag, signs it. A manual run
+  # checks everything but the signature (no release key off a tag); it cannot write to the
+  # repository.
   checksums:
     needs: [version, windows, macos, linux, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment: release
+    # Signing keys only for a version tag: the `release` environment accepts nothing else.
+    environment: ${{ github.ref_type == 'tag' && 'release' || '' }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
       ANDROID_SIGNED: ${{ needs.android.outputs.signed }}
@@ -385,6 +392,10 @@ jobs:
         run: |
           set -euo pipefail
           trusted="$(tr -d ' \r\n' <"$GITHUB_WORKSPACE/src/crates/veil-app/release-key.pub")"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::notice::Not a version tag: SHA256SUMS.txt is not signed"
+            exit 0
+          fi
           if [ -z "$VEIL_UPDATE_KEY" ]; then
             if [ -n "$trusted" ]; then
               echo "::error::VEIL_UPDATE_KEY is not set, but the app trusts a release key: it would refuse this release"
