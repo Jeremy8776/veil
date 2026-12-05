@@ -16,7 +16,7 @@ proximity. No internet service is required for admission or media in this mode.
 
 
 Veil makes private desktop calls without accounts. Get the same version on every device
-from [Releases](https://github.com/Jeremy8776/veil/releases/latest), `veil-node` included.
+from [Releases](https://github.com/UCSLabs/veil/releases/latest), `veil-node` included.
 Android phones install `veil-<version>-android-arm64.apk` from the same page.
 
 ## Make your first call

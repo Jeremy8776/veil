@@ -577,7 +577,7 @@ required for workflow runs from outside contributors.
    SHA256SUMS.txt.sig` reports a verified signature.
 
 The update check (`veil-app/src/update/`) asks
-`api.github.com/repos/Jeremy8776/veil/releases/latest` once per start.
+`api.github.com/repos/UCSLabs/veil/releases/latest` once per start.
 `cargo test -j 8 -p veil-app update -- --ignored --nocapture` makes the real request.
 From 17/11/2026 a copy installed from the MSI, the DMG or the AppImage shows "Install" next to
 "Update available" (when the build has a release key): it fetches `SHA256SUMS.txt` and

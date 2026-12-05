@@ -38,8 +38,8 @@ mod verify;
 pub use apply::finish_from_args;
 
 /// The repository releases come from.
-pub const REPO: &str = "Jeremy8776/veil";
-const API: &str = "https://api.github.com/repos/Jeremy8776/veil/releases/latest";
+pub const REPO: &str = "UCSLabs/veil";
+const API: &str = "https://api.github.com/repos/UCSLabs/veil/releases/latest";
 /// This build's version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Set when a dev build is compiled (`VEIL_DEV_BUILD=<commit>`); unset in releases.
@@ -526,10 +526,18 @@ mod tests {
     }
 
     #[test]
+    fn the_release_check_asks_the_same_repository() {
+        assert_eq!(
+            API,
+            format!("https://api.github.com/repos/{REPO}/releases/latest")
+        );
+    }
+
+    #[test]
     fn the_link_is_built_from_the_version_alone() {
         assert_eq!(
             Version(1, 2, 3).link(),
-            "https://github.com/Jeremy8776/veil/releases/tag/v1.2.3"
+            "https://github.com/UCSLabs/veil/releases/tag/v1.2.3"
         );
     }
 

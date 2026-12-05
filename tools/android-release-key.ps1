@@ -23,7 +23,7 @@
 #>
 param(
     [string] $Dir = (Join-Path $HOME '.veil'),
-    [string] $Repo = 'Jeremy8776/veil',
+    [string] $Repo = 'UCSLabs/veil',
     [switch] $SetSecrets
 )
 $ErrorActionPreference = 'Stop'
