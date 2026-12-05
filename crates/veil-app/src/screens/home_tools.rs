@@ -107,9 +107,18 @@ fn logs(app: &mut VeilApp, ui: &mut Ui, width: f32, help: &mut HomeHelpState) {
 
 fn updates(app: &mut VeilApp, ui: &mut Ui, width: f32, help: &mut HomeHelpState) {
     let on = app.updates.enabled();
-    let mut detail = format!("v{}", crate::update::VERSION);
-    if app.updates.status() == crate::update::Status::UpToDate {
+    let dev = crate::update::DEV_BUILD;
+    let mut detail = format!("v{}", crate::update::shown_version(dev));
+    // A dev label with "· up to date" runs under the switch in the narrow layout.
+    if dev.is_none() && app.updates.status() == crate::update::Status::UpToDate {
         detail.push_str(" · up to date");
+    }
+    let mut hover = "Asks GitHub once per start whether a newer Veil is out. GitHub sees your IP \
+         address. Nothing is downloaded unless you choose Install."
+        .to_owned();
+    if let Some(note) = crate::update::dev_note(dev) {
+        hover.push(' ');
+        hover.push_str(&note);
     }
     let local_only = app.connection.saved.local_only;
     let response = ui
@@ -124,10 +133,7 @@ fn updates(app: &mut VeilApp, ui: &mut Ui, width: f32, help: &mut HomeHelpState)
             )
         })
         .inner
-        .on_hover_text(
-            "Asks GitHub once per start whether a newer Veil is out. GitHub sees your IP \
-         address. Nothing is downloaded unless you choose Install.",
-        )
+        .on_hover_text(hover)
         .on_disabled_hover_text("Off while Local only is on.");
     track_help(&response, HomeHelp::Updates, help);
     if response.clicked() && !local_only {

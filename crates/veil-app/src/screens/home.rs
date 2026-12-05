@@ -385,13 +385,13 @@ fn update_banner(app: &mut VeilApp, ui: &mut egui::Ui, width: f32) {
             // `width` assumes the card's usual 20 px side margin; this one uses 16.
             ui.set_width(width + 8.0);
             ui.horizontal(|ui| {
+                let installed = update::shown_version(update::DEV_BUILD);
                 ui.label(RichText::new(format!("Veil {version} is out")).strong())
                     .on_hover_text(format!(
-                        "You have {}. Update so you can open the newest invite links.",
-                        update::VERSION
+                        "You have {installed}. Update so you can open the newest invite links."
                     ));
                 ui.label(
-                    RichText::new(format!("You have {}", update::VERSION))
+                    RichText::new(format!("You have {installed}"))
                         .small()
                         .color(MUTED),
                 );
