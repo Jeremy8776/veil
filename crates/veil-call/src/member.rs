@@ -431,8 +431,9 @@ pub async fn join_with(
         };
         drop(probe);
         drop(reader);
-        live.close("left");
+        // The terminal event first: whoever sees the link close must find it already queued.
         events.finish(ending);
+        live.close("left");
     });
     Ok(MemberHandle {
         events: events_rx,
