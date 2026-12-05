@@ -29,8 +29,8 @@
 
     <Icon Id="veil.ico" SourceFile="$(IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="veil.ico" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Jeremy8776/veil" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/Jeremy8776/veil/issues" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/UCSLabs/veil" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/UCSLabs/veil/issues" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Veil">

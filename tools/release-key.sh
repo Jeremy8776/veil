@@ -6,7 +6,7 @@
 #   ~/.veil/release-key.pem, readable only by you). It is never printed.
 # - Its public half is written to crates/veil-app/release-key.pub, to commit.
 # - Then store the private key as the `VEIL_UPDATE_KEY` secret of the `release` environment:
-#     gh secret set VEIL_UPDATE_KEY --env release --repo Jeremy8776/veil < ~/.veil/release-key.pem
+#     gh secret set VEIL_UPDATE_KEY --env release --repo UCSLabs/veil < ~/.veil/release-key.pem
 #   and keep an offline copy. Losing it means shipping a new public key, which copies already
 #   installed accept only through a manual install.
 #
@@ -31,4 +31,4 @@ openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d 
 printf '\n' >>"$PUB"
 echo "private key: $KEY (keep it secret, keep an offline copy)"
 echo "public key:  $(cat "$PUB") written to crates/veil-app/release-key.pub"
-echo "next: gh secret set VEIL_UPDATE_KEY --env release --repo Jeremy8776/veil < \"$KEY\""
+echo "next: gh secret set VEIL_UPDATE_KEY --env release --repo UCSLabs/veil < \"$KEY\""
