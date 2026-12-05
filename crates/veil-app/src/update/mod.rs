@@ -45,21 +45,27 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Set when a dev build is compiled (`VEIL_DEV_BUILD=<commit>`); unset in releases.
 pub const DEV_BUILD: Option<&str> = option_env!("VEIL_DEV_BUILD");
 
-/// The version as the update row shows it: `v1.2.3`, or `v1.2.3 dev (abc1234)` for a dev
-/// build. A blank `VEIL_DEV_BUILD` still marks a dev build, without the commit. The commit
-/// is cut to [`DEV_COMMIT_CHARS`] so a full hash cannot run under the row's switch.
-pub fn version_label(dev: Option<&str>) -> String {
-    match dev.map(str::trim) {
-        None => format!("v{VERSION}"),
-        Some("") => format!("v{VERSION} dev"),
-        Some(commit) => {
-            let short: String = commit.chars().take(DEV_COMMIT_CHARS).collect();
-            format!("v{VERSION} dev ({short})")
-        }
+/// This build's version as the app shows it: `1.2.3`, or `1.2.3 dev` for a dev build.
+/// Kept short: the update row has about 148 px for it beside its switch at 880 px wide.
+pub fn shown_version(dev: Option<&str>) -> String {
+    match dev {
+        None => VERSION.to_owned(),
+        Some(_) => format!("{VERSION} dev"),
     }
 }
 
-/// The most commit characters the update row shows: a short Git hash.
+/// The hover line naming a dev build's commit, cut to [`DEV_COMMIT_CHARS`]. `None` for a
+/// release. A blank `VEIL_DEV_BUILD` still marks a dev build, without the commit.
+pub fn dev_note(dev: Option<&str>) -> Option<String> {
+    let commit: String = dev?.trim().chars().take(DEV_COMMIT_CHARS).collect();
+    Some(if commit.is_empty() {
+        "This is a dev build.".to_owned()
+    } else {
+        format!("This is a dev build of commit {commit}.")
+    })
+}
+
+/// The most commit characters shown: a short Git hash.
 const DEV_COMMIT_CHARS: usize = 7;
 /// Present in Veil's folder when you turned the check off.
 const OFF_FILE: &str = "no-update-check";
@@ -434,15 +440,18 @@ mod tests {
 
     #[test]
     fn dev_builds_say_so_in_the_version_label() {
-        assert_eq!(version_label(None), format!("v{VERSION}"));
-        assert_eq!(version_label(Some("")), format!("v{VERSION} dev"));
+        assert_eq!(shown_version(None), VERSION);
+        assert_eq!(shown_version(Some("")), format!("{VERSION} dev"));
+        assert_eq!(shown_version(Some("323d93b")), format!("{VERSION} dev"));
+        assert_eq!(dev_note(None), None);
+        assert_eq!(dev_note(Some(" ")).unwrap(), "This is a dev build.");
         assert_eq!(
-            version_label(Some(" 323d93b ")),
-            format!("v{VERSION} dev (323d93b)")
+            dev_note(Some(" 323d93b ")).unwrap(),
+            "This is a dev build of commit 323d93b."
         );
         assert_eq!(
-            version_label(Some("323d93bf0a1c2e4d6b8a9f7e5d3c1b0a2e4f6d8c")),
-            format!("v{VERSION} dev (323d93b)")
+            dev_note(Some("323d93bf0a1c2e4d6b8a9f7e5d3c1b0a2e4f6d8c")).unwrap(),
+            "This is a dev build of commit 323d93b."
         );
     }
 
