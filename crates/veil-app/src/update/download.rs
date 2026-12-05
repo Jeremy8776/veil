@@ -272,7 +272,7 @@ mod tests {
     fn links_are_built_from_the_version_and_name() {
         assert_eq!(
             url(Version(1, 2, 3), "SHA256SUMS.txt"),
-            "https://github.com/Jeremy8776/veil/releases/download/v1.2.3/SHA256SUMS.txt"
+            "https://github.com/UCSLabs/veil/releases/download/v1.2.3/SHA256SUMS.txt"
         );
     }
 

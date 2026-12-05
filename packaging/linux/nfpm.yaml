@@ -10,7 +10,7 @@ release: 1
 section: net
 priority: optional
 maintainer: Veil maintainers <noreply@github.com>
-homepage: https://github.com/Jeremy8776/veil
+homepage: https://github.com/UCSLabs/veil
 license: MIT OR Apache-2.0
 description: |-
   Peer-to-peer video calls, encrypted end to end.
