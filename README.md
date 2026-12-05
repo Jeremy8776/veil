@@ -12,6 +12,7 @@
 [![CodeQL](https://github.com/UCSLabs/veil/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/UCSLabs/veil/actions/workflows/codeql.yml)
 [![Fuzzing](https://github.com/UCSLabs/veil/actions/workflows/fuzz.yml/badge.svg)](https://github.com/UCSLabs/veil/actions/workflows/fuzz.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UCSLabs/veil/badge)](https://scorecard.dev/viewer/?uri=github.com/UCSLabs/veil)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17506/badge)](https://www.bestpractices.dev/projects/17506)
 [![Release](https://img.shields.io/github/v/release/UCSLabs/veil?include_prereleases&sort=semver)](https://github.com/UCSLabs/veil/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20or%20Apache--2.0-blue)](#licence)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-lightgrey)
