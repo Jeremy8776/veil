@@ -15,7 +15,8 @@ the generated HTML also remains available as an offline snapshot. See
 - **Bugs and ideas:** open an issue with the template. Say what you expected and what happened.
 - **Large changes:** open an issue first, so we can agree the approach before you build it.
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
+Read [GOVERNANCE.md](GOVERNANCE.md) for who decides what, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design,
+[docs/ASSURANCE.md](docs/ASSURANCE.md) for why it is secure, and
 [docs/HANDOFF.md](docs/HANDOFF.md) for what is done and what is next.
 The handoff also contains historical notes; its current snapshot and the code take
 precedence over old next-step lists. User setup is in
@@ -62,8 +63,9 @@ Normal CI does not run the ignored hardware or real-network tests.
 ## What a good pull request has
 
 - **One change.** A fix or a feature, not both.
-- **Tests with the code.** New logic gets tests in the same pull request, above all pure
-  functions and anything security relevant.
+- **Tests with the code.** This is required: new functionality and bug fixes must add tests
+  to the automated suite in the same pull request, above all for pure functions and anything
+  security relevant. A pull request without them needs a reason in its description.
 - **Clippy clean.** CI builds with `-D warnings`.
 - **Docs kept true.** If your change alters what Veil protects, what it depends on, or what other
   parties can see, update [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md) in the same pull request.
@@ -71,6 +73,13 @@ Normal CI does not run the ignored hardware or real-network tests.
   single exported entry-point attribute (see Transparency), and no new dependency for a few
   lines of code. A new dependency must pass `tools/licences.py`.
 - **Small files.** Aim for under 500 lines per file. Split by responsibility.
+
+## Coding standards
+
+Rust code follows the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) and
+the [Rust style guide](https://doc.rust-lang.org/style-guide/) as applied by `rustfmt`.
+Clippy enforces the rest: CI runs it on all targets with `-D warnings`. Python tools follow
+[PEP 8](https://peps.python.org/pep-0008/).
 
 ## Writing style
 

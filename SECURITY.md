@@ -11,8 +11,21 @@ Please report it privately, not in a public issue:
 2. Choose **Report a vulnerability**.
 3. Say what you found, how to reproduce it, and what an attacker gains.
 
-Only the maintainer sees the report. You get a reply when it has been read. This is a
-one-person project, so there is no fixed response time, and no bug bounty.
+Only the maintainers see the report. There is no bug bounty.
+
+## What happens next
+
+1. **Acknowledge:** a maintainer replies when the report has been read, aiming for 14 days.
+2. **Assess:** we reproduce it, judge the severity, and agree the details with you.
+3. **Fix:** we fix it in the advisory's temporary private fork, with tests, and release a new version.
+   We aim to fix a confirmed vulnerability of medium or higher severity within 60 days.
+4. **Disclose:** we publish a GitHub security advisory, request a CVE where it applies, and
+   note the fix in [CHANGELOG.md](CHANGELOG.md).
+
+## Credit
+
+We credit reporters by name in the advisory and the changelog, unless you ask to stay
+anonymous.
 
 ## What counts
 
