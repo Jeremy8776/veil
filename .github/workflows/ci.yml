@@ -2,7 +2,9 @@
 # Tests run on Windows, where veil-media's Media Foundation and WASAPI code lives. Tests marked
 # `#[ignore]` need a camera, microphone or open ports and are not run here. The `build` job
 # lints and builds the release binaries on Linux and macOS, so release.yml cannot be the first
-# place a non-Windows build breaks.
+# place a non-Windows build breaks. The `sanitizers` job runs the tests on Linux under
+# AddressSanitizer and ThreadSanitizer, and `fuzz-smoke` runs each fuzz target (fuzz/) for a
+# minute; fuzz.yml fuzzes for longer each night.
 # Every action is pinned to a commit SHA (the version is in the comment), as in release.yml.
 name: CI
 
@@ -21,6 +23,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  # Sanitizers and cargo-fuzz need nightly. A dated nightly, so a new one cannot break CI
+  # without a change here; raise it on purpose.
+  NIGHTLY: nightly-2026-12-05
 
 jobs:
   test:
@@ -75,6 +80,99 @@ jobs:
         run: cargo build --locked -p veil-app -p veil-node -p veil-probe
       - name: Log folder tests
         run: cargo test --locked -p veil-app log::tests
+
+  # The tests on Linux under a sanitizer (nightly, -Zbuild-std so std is instrumented too):
+  # AddressSanitizer finds out-of-bounds access, use after free and leaks; ThreadSanitizer finds
+  # data races. Only Rust code is instrumented, not the C in Opus and OpenH264. Everything but
+  # veil-android, which is empty off Android. Doctests are left out. A suppression goes in
+  # tools/sanitizers/ with its reason. No cache: each target folder is several GB.
+  sanitizers:
+    name: sanitizer (${{ matrix.sanitizer }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sanitizer: address
+            test-args: ""
+          # A wall-clock limit (one picture in under 200 ms) means nothing at ThreadSanitizer's
+          # speed; the Windows and AddressSanitizer runs keep it.
+          - sanitizer: thread
+            test-args: --skip blur::tests::slow_segmenter_gives_too_busy_and_never_blocks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTFLAGS: -Zsanitizer=${{ matrix.sanitizer }}
+      RUSTDOCFLAGS: -Zsanitizer=${{ matrix.sanitizer }}
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      LSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/sanitizers/lsan.supp
+      TSAN_OPTIONS: suppressions=${{ github.workspace }}/tools/sanitizers/tsan.supp
+      TEST_ARGS: ${{ matrix.test-args }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.NIGHTLY }}
+          components: rust-src
+      # The same packages as the `build` job.
+      - name: Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxcb-randr0-dev libpipewire-0.3-dev libegl-dev libgbm-dev libdrm-dev \
+            libasound2-dev libclang-dev nasm pkg-config
+      # `--target` keeps RUSTFLAGS off build scripts and proc macros, which must not be
+      # instrumented.
+      - name: Tests
+        run: |
+          # shellcheck disable=SC2086 # TEST_ARGS is a list of arguments.
+          cargo +"$NIGHTLY" test -Zbuild-std --target x86_64-unknown-linux-gnu --locked \
+            --workspace --exclude veil-android --lib --bins --tests -- $TEST_ARGS
+
+  # Each fuzz target for a minute on every push and pull request, with no saved corpus. Every
+  # target `cargo fuzz list` names is run, so a new target is covered without a change here. A
+  # crash leaves its input as an artifact; reproduce with `cargo +nightly fuzz run <target> <file>`.
+  # (`--target`: the cargo-fuzz installed here is built for musl, which sanitizers refuse.)
+  fuzz-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # cargo-fuzz sets its own flags; -D warnings would fail on new nightly lints in veil code.
+      RUSTFLAGS: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.NIGHTLY }}
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-fuzz@0.13.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: fuzz
+      - name: Fuzz
+        run: |
+          failed=""
+          for target in $(cargo +"$NIGHTLY" fuzz list); do
+            mkdir -p "fuzz/corpus/$target"
+            cargo +"$NIGHTLY" fuzz run --target x86_64-unknown-linux-gnu "$target" \
+              "fuzz/corpus/$target" -- -max_total_time=60 -rss_limit_mb=2048 \
+              || failed="$failed $target"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::Fuzz targets failed:$failed"
+            exit 1
+          fi
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-smoke-crashes
+          path: fuzz/artifacts
+          if-no-files-found: ignore
 
   supply-chain:
     runs-on: ubuntu-latest

@@ -1,18 +1,10 @@
-# The fuzz targets (fuzz/): every target for a minute on a pull request that changes a fuzzed
-# crate, fuzz/ or this file, and for ten minutes each night. A crash leaves the input that made
-# it as an artifact; reproduce with `cargo +nightly fuzz run <target> <file>`. Not a required
-# check: it does not run on every pull request. (`--target`: the cargo-fuzz CI installs is built
-# for musl, which sanitizers refuse.)
+# The fuzz targets (fuzz/) for ten minutes each every night, or on demand. Every push and pull
+# request runs each target for a minute in ci.yml (`fuzz-smoke`). A crash leaves the input that
+# made it as an artifact; reproduce with `cargo +nightly fuzz run <target> <file>`. (`--target`:
+# the cargo-fuzz CI installs is built for musl, which sanitizers refuse.)
 name: Fuzz
 
 on:
-  pull_request:
-    paths:
-      - fuzz/**
-      - crates/veil-call/**
-      - crates/veil-portmap/**
-      - crates/veil-security/**
-      - .github/workflows/fuzz.yml
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
@@ -22,7 +14,7 @@ permissions:
 
 concurrency:
   group: fuzz-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
   fuzz:
@@ -45,11 +37,10 @@ jobs:
       - name: Fuzz
         env:
           TARGET: ${{ matrix.target }}
-          SECONDS_EACH: ${{ github.event_name == 'pull_request' && '60' || '600' }}
         run: |
           mkdir -p "fuzz/corpus/$TARGET"
           cargo fuzz run --target x86_64-unknown-linux-gnu "$TARGET" "fuzz/corpus/$TARGET" -- \
-            -max_total_time="$SECONDS_EACH" -rss_limit_mb=2048
+            -max_total_time=600 -rss_limit_mb=2048
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

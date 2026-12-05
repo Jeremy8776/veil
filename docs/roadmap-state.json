@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 43,
-  "updated_at": "2026-11-27T14:44:54+00:00",
+  "revision": 48,
+  "updated_at": "2026-12-05T14:02:56+00:00",
   "next_step": {
     "capability": "SHARE-01",
     "title": "Share computer sound with a screen",
@@ -234,10 +234,12 @@
       "updated_at": "2026-11-27T16:29:26+00:00"
     },
     "HARD-01": {
-      "status": "planned",
-      "note": "Added 27/11/2026 from the Signal comparison; full acceptance gate open.",
-      "evidence": [],
-      "updated_at": "2026-11-27T16:29:26+00:00"
+      "status": "in_progress",
+      "note": "CI now runs every cargo-fuzz target for 60 s per push/PR (fuzz-smoke) and the workspace tests under ASan and TSan. Remaining: fuzz targets for the other listed parsers, seed corpora, run-time records, lint and log rules.",
+      "evidence": [
+        "Branch claude/asan-tsan-fuzzing-ci-j1xlw2. Local Linux runs on nightly-2026-12-05 with the ci.yml commands: ASan 1048 passed/0 failed, 0 reports; TSan 1047 passed/0 failed (1 wall-clock test skipped), 0 reports; fuzz-smoke loop ran frame, app_msg and upnp_text (15 s each) with no crash. Remote CI not yet run."
+      ],
+      "updated_at": "2026-12-05T14:02:40+00:00"
     },
     "META-01": {
       "status": "planned",
@@ -305,9 +307,41 @@
       "started_at": "2026-11-27T14:16:50+00:00",
       "updated_at": "2026-11-27T14:44:54+00:00",
       "note": "HOST-01 steps 1-5 committed locally; next: Jeremy's real-device test, then push/PR on his yes"
+    },
+    "claude-asan-tsan-fuzz-j1xlw2": {
+      "title": "ASan, TSan and fuzzing in build and test CI",
+      "status": "idle",
+      "started_at": "2026-12-05T12:51:13+00:00",
+      "updated_at": "2026-12-05T14:02:56+00:00",
+      "note": "ci.yml gains ASan/TSan test jobs and a per-push fuzz smoke run; fixed a member event-order race and a hanging blur test. Next: watch the first remote CI run, then the remaining HARD-01 fuzz targets."
     }
   },
   "activity": [
+    {
+      "at": "2026-12-05T14:02:56+00:00",
+      "session": "claude-asan-tsan-fuzz-j1xlw2",
+      "note": "ci.yml gains ASan/TSan test jobs and a per-push fuzz smoke run; fixed a member event-order race and a hanging blur test. Next: watch the first remote CI run, then the remaining HARD-01 fuzz targets."
+    },
+    {
+      "at": "2026-12-05T14:02:40+00:00",
+      "session": "claude-asan-tsan-fuzz-j1xlw2",
+      "note": "HARD-01: in_progress — CI now runs every cargo-fuzz target for 60 s per push/PR (fuzz-smoke) and the workspace tests under ASan and TSan. Remaining: fuzz targets for the other listed parsers, seed corpora, run-time records, lint and log rules."
+    },
+    {
+      "at": "2026-12-05T13:48:31+00:00",
+      "session": "claude-asan-tsan-fuzz-j1xlw2",
+      "note": "HARD-01: in_progress — Adding a per-push fuzz smoke run of every cargo-fuzz target plus ASan and TSan test jobs to ci.yml"
+    },
+    {
+      "at": "2026-12-05T12:51:18+00:00",
+      "session": "claude-asan-tsan-fuzz-j1xlw2",
+      "note": "Session opened: ASan, TSan and fuzzing in build and test CI"
+    },
+    {
+      "at": "2026-12-05T12:51:13+00:00",
+      "session": "claude-asan-tsan-fuzz-j1xlw2",
+      "note": "Session opened: ASan, TSan and fuzzing in build and test CI"
+    },
     {
       "at": "2026-11-27T14:44:54+00:00",
       "session": "host-01-handover-s2",

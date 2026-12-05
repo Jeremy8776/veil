@@ -1,0 +1,9 @@
+# ThreadSanitizer suppressions for the TSan CI job (.github/workflows/ci.yml, `sanitizers`).
+# Add an entry only for a report shown to be false, as narrow as it can be, and say why. Never
+# suppress a race in Veil's own code: fix it.
+
+# tokio's I/O driver: RegistrationSet::allocate writes a socket's ScheduledIo, and the driver
+# thread reads it once epoll_wait returns the socket's token. The kernel orders the two (epoll_ctl
+# before epoll_wait), but TSan cannot see that, so it reports a race on every socket. Every report
+# in the first full run (1261 of 1261) had this function in its stacks.
+race:tokio::runtime::io::registration_set

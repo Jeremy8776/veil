@@ -4,7 +4,21 @@ All notable changes to Veil. Dates are dd/mm/yyyy.
 
 ## Unreleased
 
+### Added
+
+- **Sanitizers and fuzzing in CI.** Every push and pull request now runs the tests on Linux
+  under AddressSanitizer and ThreadSanitizer, and each fuzz target for a minute. The nightly
+  fuzz run stays at ten minutes a target. Known false or third-party reports are listed, with
+  reasons, in `tools/sanitizers/`.
+
 ### Fixed
+
+- **Member call end is reported before the link closes.** A member now queues its last event
+  (for example, too many events waiting) before it closes the link to the host, so anything
+  that sees the link close finds that event. ThreadSanitizer's slower timing showed the old
+  order.
+- Two blur tests no longer hang when they fail: the blocked worker is now released before the
+  engine waits for it.
 
 - **Windows microphone with Cancel echo off.** Switching Cancel echo off now gives back
   Windows' own voice effects, as before 0.1.17, instead of no echo cancellation at all; the

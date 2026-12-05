@@ -821,8 +821,11 @@ rates from a handful of manual calls.
 
 **Outcome:** Hostile bytes from a network peer, helper, invite or file cannot crash, hang or
 corrupt a Veil device.
-**Status:** Planned; added 27/11/2026 after the Signal comparison. Bounded parsers and negative
-tests exist; no fuzz targets exist. **Target:** 0.2.0. **Depends on:** TRUST-02.
+**Status:** In progress; added 27/11/2026 after the Signal comparison. Bounded parsers and
+negative tests exist. Three fuzz targets exist (`frame`, `app_msg`, `upnp_text`): `ci.yml` runs
+each for a minute on every push and pull request, and `fuzz.yml` for ten minutes each night.
+`ci.yml` also runs the tests under AddressSanitizer and ThreadSanitizer. The other parsers
+listed below have no target yet. **Target:** 0.2.0. **Depends on:** TRUST-02.
 
 - Add `cargo-fuzz` targets for each parser that reads untrusted input: `veil-net` control
   framing, full and short invites, rendezvous messages, roster tickets and forwarder
@@ -1228,7 +1231,7 @@ reports to the scenarios that apply to their supported scope.
 | Local bridge hostile client | Wrong caller, malformed/oversized data, stale handles, version mismatch | Rejected/bounded requests; no cross-app session or capture authority | BIND-01 not built |
 | Upgrade/installation | Signed same-package upgrade; standalone and embedded compatible versions | Keys/contacts retained; incompatible API/wire versions fail clearly | Desktop packaging exists; Android signed upgrade/SDK matrix open |
 | Congested link | Scripted bandwidth drops and added delay, mesh and forwarder | Speech stays clear; video steps down before freezing; no oscillation | CC-01 not built |
-| Hostile input | Fuzzed framing, invites, tickets, headers, MLS and LUT files | No panic, hang or unbounded memory | HARD-01 not built |
+| Hostile input | Fuzzed framing, invites, tickets, headers, MLS and LUT files | No panic, hang or unbounded memory | Media frame, app message and UPnP text fuzzed in CI; the others not built |
 | Quantum downgrade | Strip the hybrid suite or TLS group from a handshake | Refused with a clear error | PQ-01 not built |
 | Rebuild a release | Two machines rebuild a tagged Android and Linux release | Same bytes apart from signatures | REPRO-01 not built |
 

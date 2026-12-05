@@ -1,0 +1,10 @@
+# LeakSanitizer suppressions for the ASan CI job (.github/workflows/ci.yml, `sanitizers`).
+# Add an entry only for a leak that is by design and bounded, and say why. Never suppress a
+# leak in Veil's own code: fix it.
+
+# easyfft (used by nnnoiseless, used by veil-media's denoiser) caches FFT plans in
+# generic_singleton's thread-local map, which keeps each entry alive with Box::leak. That is about
+# 22 KB once per thread that runs the denoiser (the tests leaked 66 KB from three threads), not
+# per frame. veil-app's audio threads are started per call, so a long-running app keeps that much
+# per call. Remove this entry when the denoiser no longer leaks.
+leak:generic_singleton
