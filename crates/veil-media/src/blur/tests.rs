@@ -90,6 +90,9 @@ fn before_first_mask_whole_picture_is_blurred() {
     let mut e = BlurEngine::with_segmenter(move |_, _| {
         let _ = rx.recv();
     });
+    // Locals drop in reverse order: `_release` (the sender the worker waits on) drops before the
+    // engine joins its worker, also when a failed assertion unwinds. Otherwise a failure hangs.
+    let _release = tx;
     let orig = picture(320, 180, 320);
     let mut d = orig.clone();
     assert_eq!(
@@ -97,7 +100,6 @@ fn before_first_mask_whole_picture_is_blurred() {
         BlurStatus::Blurred
     );
     assert!(roughness(&d, 320, 180, 320) < roughness(&orig, 320, 180, 320) / 2);
-    drop(tx);
 }
 
 #[test]
@@ -109,9 +111,10 @@ fn slow_segmenter_gives_too_busy_and_never_blocks() {
             first = false;
             m.fill(255);
         } else {
-            let _ = rx.recv(); // blocks until the test drops `tx`
+            let _ = rx.recv(); // blocks until `_release` drops `tx`
         }
     });
+    let _release = tx; // dropped before `e`: see before_first_mask_whole_picture_is_blurred
     let orig = picture(320, 180, 320);
     assert!(settle(&mut e, &orig, 320, 180, 320), "first mask arrives");
     let start = Instant::now();
@@ -133,7 +136,6 @@ fn slow_segmenter_gives_too_busy_and_never_blocks() {
         busy_at.is_some_and(|i| i <= MAX_MASK_AGE as usize + 1),
         "{busy_at:?}"
     );
-    drop(tx);
 }
 
 struct Flag(Arc<AtomicBool>);
